@@ -1,0 +1,588 @@
+\documentclass[12pt]{article}
+\input{article_style.tex}
+
+\title{Raport projektowy\\Uczenie się ze wzmocnieniem}
+\author{Imię i nazwisko studenta}
+\date{2026/2027}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Informacje podstawowe}
+
+\begin{center}
+\begin{tabular}{p{0.34\textwidth}p{0.56\textwidth}}
+\toprule
+Element & Informacja \\
+\midrule
+Imię i nazwisko & Norbert Kieler \\
+Numer albumu & 179518 \\
+Kierunek/specjalność & Sztuczna inteligencja \\
+Tytuł projektu & Flappy Bird Arena \\
+Link do repozytorium & \url{https://github.com/norbik2004/Flappy-Bird-AI} \\
+Data oddania & Do UZUPELNIENIA\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Temat i cel projektu}
+
+\subsection{Opis problemu}
+
+Celem projektu jest stworzenie gry zręcznościowej inspirowanej
+klasyczną grą Flappy Bird oraz opracowanie agenta
+wykorzystującego uczenie ze wzmocnieniem
+(ang. \textit{Reinforcement Learning}), który będzie potrafił
+samodzielnie nauczyć się rozgrywki.
+
+Głównym zadaniem agenta jest sterowanie postacią w taki sposób,
+aby:
+\begin{itemize}
+    \item omijać pojawiające się na drodze przeszkody,
+    \item zbierać punkty i osiągać jak najlepszy wynik,
+    \item utrzymywać się w grze jak najdłużej,
+    \item dostosowywać swoje działania do aktualnej sytuacji.
+\end{itemize}
+
+Podejmowanie decyzji będzie odbywać się na podstawie
+obserwowanego stanu gry, obejmującego między innymi:
+\begin{itemize}
+    \item położenie i prędkość postaci,
+    \item rozmieszczenie nadchodzących przeszkód,
+    \item szerokość i położenie dostępnych szczelin,
+    \item aktualne warunki rozgrywki.
+\end{itemize}
+
+Istotnym elementem projektu jest opracowanie mechanizmu
+uczenia, który pozwoli agentowi stopniowo doskonalić swoją
+strategię na podstawie otrzymywanych nagród i kar.
+
+Dodatkowym wyzwaniem będzie zapewnienie poprawnego działania
+agenta w zmiennych warunkach gry, takich jak:
+\begin{itemize}
+    \item zmieniająca się szerokość szczelin,
+    \item ruchome przeszkody,
+    \item zmienna prędkość rozgrywki,
+    \item losowe rozmieszczenie przeszkód.
+\end{itemize}
+
+Gra zostanie zaimplementowana w środowisku Unity, natomiast
+algorytm uczenia oraz proces trenowania agenta zostaną
+zrealizowane w języku Python. Pozwoli to na ocenę skuteczności
+uczenia ze wzmocnieniem w środowisku zręcznościowym oraz
+zbadanie wpływu dodatkowych mechanik na proces uczenia.
+
+\subsection{Zaimplementowane mechaniki gry}
+
+Gra wykracza poza klasycznego Flappy Birda. Zaimplementowano następujące elementy:
+\begin{itemize}
+    \item \textbf{Życie} -- ptak ma 3 punkty zdrowia (HP). Dotknięcie rury, podłoża lub sufitu odbiera 1 HP i daje krótką nietykalność; epizod kończy się po utracie ostatniego HP. Po śmierci ptak (z fizyką bezwładną, odbijający się od rur) wraca do gniazda.
+    \item \textbf{Typy słupów} -- klasyczny, wąski, ruchomy, pulsujący, podwójny oraz słup z wirującą belką (od 1 do 3 punktów bazowych); trudniejsze typy odblokowują się wraz z postępem.
+    \item \textbf{Znajdźki między słupami} (12 rodzajów) -- efekty opisane w raporcie: szeroka szczelina, ruchome rury, przyspieszenie, spowolnienie, losowy układ; dodatkowo serce (leczenie), moneta, diament, podwójne punkty, tarcza, widmo i mały ptak.
+    \item \textbf{Punktacja} -- punkty za słup = punkty bazowe typu $\times$ mnożnik efektów $\times$ mnożnik serii (kolejne słupy bez utraty HP, do $\times 3$) $\times$ mnożnik pory roku.
+    \item \textbf{Pitstopy} -- co 50 słupków ptak leci do gniazda, odzyskuje zdrowie (1 HP co 0,6 s), a świat zmienia porę roku; z odpoczynku można ruszyć najwcześniej po 5 s.
+    \item \textbf{Pory roku} -- lato, jesień, zima, wiosna zmieniają wygląd świata (kolory, śnieg, opadanie liści, kwitnienie i owoce drzew, cząsteczki) i wprowadzają efekty rozgrywki: jesienią częstsze znajdźki i podwójne bonusy monet i diamentów, zimą mnożnik punktów $\times 1{,}2$ oraz podmuchy wiatru spychające ptaka w górę lub w dół, wiosną szersze szczeliny (+10\%).
+    \item \textbf{Oprawa} -- scena wygląda jak 3D (kamera perspektywiczna, modele, własne shadery, mgła, tło z domami, rzeką i polami), ale mechanika pozostaje 2D. Na trawie co 15 słupków pojawiają się widzowie fotografujący ptaka.
+    \item \textbf{Menu i tryby sterowania} -- menu główne, pauza oraz opcje (tryb testowy 100 HP, pitstopy, pora roku na starcie, sterowanie: gracz, bot heurystyczny lub bot losowy).
+\end{itemize}
+
+\subsection{Cel agenta}
+
+Głównym celem agenta jest samodzielne sterowanie postacią
+w grze typu Flappy Bird w celu osiągnięcia jak najlepszego
+wyniku poprzez unikanie przeszkód i utrzymywanie się
+jak najdłużej w rozgrywce.
+
+Agent powinien nauczyć się podejmowania decyzji na podstawie
+aktualnego stanu środowiska, uwzględniając:
+\begin{itemize}
+    \item położenie i prędkość sterowanej postaci,
+    \item odległość od nadchodzących przeszkód,
+    \item położenie i szerokość dostępnej szczeliny,
+    \item aktualne warunki rozgrywki.
+\end{itemize}
+
+Skuteczność działania agenta będzie oceniana na podstawie
+następujących kryteriów:
+\begin{itemize}
+    \item liczby poprawnie ominiętych przeszkód,
+    \item średniego wyniku uzyskiwanego w kolejnych rozgrywkach,
+    \item czasu przeżycia bez wystąpienia kolizji,
+    \item zdolności adaptacji do zmieniających się warunków gry.
+\end{itemize}
+
+Za poprawnie wytrenowanego agenta uznaje się model, który
+potrafi samodzielnie i powtarzalnie osiągać wysokie wyniki,
+bez ingerencji człowieka, również w warunkach różniących się
+od tych, które występowały podczas treningu.
+
+\subsection{Uzasadnienie zastosowania uczenia się ze wzmocnieniem}
+
+Gra typu Flappy Bird stanowi przykład problemu, który można
+rozwiązać z wykorzystaniem uczenia ze wzmocnieniem
+(ang. \textit{Reinforcement Learning}). Wynika to z konieczności
+podejmowania przez agenta kolejnych decyzji na podstawie
+zmieniającego się stanu środowiska oraz konsekwencji wcześniej
+wykonanych działań.
+
+Zastosowanie uczenia ze wzmocnieniem jest uzasadnione
+następującymi właściwościami problemu:
+
+\begin{itemize}
+    \item \textbf{Sekwencyjność decyzji} -- agent musi
+    wielokrotnie podejmować decyzje dotyczące wykonania skoku
+    lub kontynuowania lotu. Każda decyzja zależy od aktualnej
+    sytuacji w grze.
+
+    \item \textbf{Wpływ działań na przyszły stan środowiska}
+    -- wykonanie skoku zmienia prędkość i położenie postaci,
+    co bezpośrednio wpływa na możliwości wykonania kolejnych
+    działań oraz uniknięcia nadchodzących przeszkód.
+
+    \item \textbf{Znaczenie długoterminowych rezultatów} --
+    pojedyncze działanie nie zawsze przynosi natychmiastową
+    korzyść. Agent musi uwzględniać przyszłe położenie
+    przeszkód i odpowiednio planować moment wykonania skoku,
+    aby zwiększyć szansę na przetrwanie i osiągnięcie
+    wysokiego wyniku w całym epizodzie.
+
+    \item \textbf{Możliwość uczenia się na podstawie
+    doświadczenia} -- agent nie otrzymuje gotowej strategii
+    sterowania. Zamiast tego uczy się poprzez wielokrotne
+    interakcje ze środowiskiem, analizując otrzymywane nagrody
+    i kary oraz stopniowo dostosowując podejmowane decyzje.
+\end{itemize}
+
+W przeciwieństwie do podejścia opartego na ręcznie
+zaprogramowanych regułach sterowania, agent wykorzystujący
+uczenie ze wzmocnieniem może samodzielnie wypracować strategię
+działania. Jest to szczególnie istotne w przypadku
+zmiennych warunków rozgrywki, takich jak losowe rozmieszczenie
+przeszkód, zmieniająca się szerokość szczelin czy ruchome
+elementy otoczenia.
+
+Zastosowanie tej metody pozwala zbadać, w jakim stopniu agent
+jest w stanie nauczyć się skutecznego sterowania postacią
+oraz dostosowywać swoją strategię do różnych sytuacji
+występujących podczas rozgrywki.
+
+
+\section{Formalizacja problemu RL/MDP}
+
+\subsection{Agent i środowisko}
+
+W projektowanym rozwiązaniu agentem jest model wykorzystujący
+uczenie ze wzmocnieniem (Reinforcement Learning), którego
+zadaniem jest sterowanie postacią w grze typu Flappy Bird.
+Agent podejmuje decyzje na podstawie informacji otrzymywanych
+ze środowiska, ucząc się wybierać działania pozwalające
+unikać przeszkód i osiągać jak najlepsze wyniki.
+
+Środowiskiem jest gra zaimplementowana w silniku Unity.
+Odpowiada ona za symulację ruchu postaci, generowanie
+przeszkód, wykrywanie kolizji oraz naliczanie punktów.
+Środowisko przekazuje agentowi informacje o aktualnym stanie
+gry i ocenia jego działania poprzez system nagród i kar.
+
+Interakcja pomiędzy agentem a środowiskiem odbywa się
+w kolejnych krokach czasowych. Każdy krok obejmuje
+następujące czynności:
+
+\begin{enumerate}
+    \item \textbf{Obserwacja stanu gry} -- agent otrzymuje
+    informacje dotyczące aktualnego położenia i prędkości
+    postaci oraz rozmieszczenia najbliższych przeszkód.
+
+    \item \textbf{Wybór działania} -- na podstawie otrzymanych
+    informacji agent podejmuje decyzję o wykonaniu skoku
+    lub kontynuowaniu lotu bez wykonywania dodatkowej akcji.
+
+    \item \textbf{Aktualizacja środowiska} -- gra wykonuje
+    wybrane działanie, aktualizuje fizykę ruchu postaci
+    i przesuwa przeszkody.
+
+    \item \textbf{Przyznanie nagrody} -- środowisko ocenia
+    wykonane działanie, przyznając agentowi odpowiednią
+    nagrodę lub karę.
+
+    \item \textbf{Sprawdzenie zakończenia epizodu} --
+    sprawdzane jest, czy doszło do kolizji lub innego
+    warunku kończącego rozgrywkę. Jeżeli nie, proces
+    rozpoczyna się ponownie od obserwacji stanu gry.
+\end{enumerate}
+
+Epizod kończy się w momencie zderzenia postaci z przeszkodą
+lub innym elementem kończącym rozgrywkę. Następnie środowisko
+jest resetowane, a agent rozpoczyna kolejną próbę, wykorzystując
+doświadczenia zdobyte podczas wcześniejszych epizodów.
+
+
+\subsection{Stan lub obserwacja}
+
+W projektowanym środowisku agent nie otrzymuje pełnego
+stanu wewnętrznego gry, lecz ograniczony zestaw informacji
+niezbędnych do podejmowania decyzji. Obserwacje mają postać
+wektora wartości liczbowych przekazywanych przez środowisko
+Unity do agenta.
+
+W skład obserwacji wchodzą informacje dotyczące położenia
+i ruchu sterowanej postaci, parametrów najbliższej przeszkody
+oraz stanu rozgrywki. Zaimplementowany wektor ma 18 składowych
+(klasa \texttt{AgentObservation}):
+
+\begin{center}
+\begin{tabular}{p{0.12\textwidth}p{0.78\textwidth}}
+\toprule
+\textbf{Indeks} & \textbf{Znaczenie} \\
+\midrule
+0 & Pozycja ptaka (Y), znormalizowana: 0 = podłoże, 1 = sufit. \\
+1 & Prędkość pionowa ptaka ($-1\ldots 1$). \\
+2 & Odległość pozioma do najbliższej rury ($0\ldots 1$). \\
+3 & Wysokość środka szczeliny ($0\ldots 1$). \\
+4 & Szerokość szczeliny względem wysokości obszaru gry. \\
+5 & Prędkość pionowa szczeliny (ruchome rury, $-1\ldots 1$). \\
+6 & Mnożnik prędkości gry minus 1. \\
+7 & Zdrowie: HP / maksymalne HP. \\
+8--10 & Najbliższa znajdźka: odległość, różnica wysokości, rodzaj. \\
+11--15 & Pozostały czas efektów: szeroka szczelina, ruchome rury, przyspieszenie, spowolnienie, losowy układ. \\
+16 & Typ najbliższego słupa (0--1, sześć typów). \\
+17 & Seria słupów bez utraty HP (długość/16). \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Wszystkie wartości są znormalizowane do wspólnego
+zakresu (głównie $[0,1]$ lub $[-1,1]$), co ułatwi ich przetwarzanie
+przez model sieci neuronowej.
+
+Należy rozróżnić pełny stan środowiska od obserwacji agenta.
+Stan środowiska obejmuje wszystkie informacje dotyczące
+aktualnej rozgrywki, takie jak położenie wszystkich przeszkód,
+wynik punktowy, stan kolizji oraz parametry fizyki gry.
+Agent otrzymuje jedynie wybrane informacje, które są
+wystarczające do podejmowania decyzji o sterowaniu postacią.
+
+Takie ograniczenie pozwala uprościć reprezentację problemu
+i zmniejszyć ilość danych przetwarzanych podczas treningu.
+
+
+\subsection{Akcje}
+
+Zbiór akcji dostępnych dla agenta składa się z dwóch
+możliwych działań. Agent podejmuje decyzję na podstawie
+aktualnej obserwacji środowiska, wybierając jedną z nich
+w każdym kroku symulacji.
+
+Dostępne akcje zostały przedstawione w poniższej tabeli:
+
+\begin{center}
+\begin{tabular}{p{0.30\textwidth}p{0.60\textwidth}}
+\toprule
+\textbf{Akcja} & \textbf{Opis} \\
+\midrule
+Brak skoku (0) &
+Postać kontynuuje lot, podlegając działaniu grawitacji,
+bez wykonywania dodatkowego ruchu. \\
+
+Skok (1) &
+Postać wykonuje skok, otrzymując impuls pionowy
+skierowany ku górze, który zmienia jej prędkość. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Zastosowany zbiór akcji ma charakter dyskretny, co oznacza,
+że agent w każdym kroku wybiera jedną z dwóch dostępnych
+możliwości. Wybór odpowiedniego działania pozwala mu
+kontrolować wysokość lotu i dostosowywać położenie postaci
+do nadchodzących przeszkód.
+
+Akcje są dostępne przez cały czas trwania epizodu,
+z wyjątkiem sytuacji, w której nastąpi zakończenie rozgrywki,
+na przykład w wyniku kolizji. W takim przypadku środowisko
+przestaje przyjmować działania do momentu rozpoczęcia
+kolejnego epizodu.
+
+Przyjęcie tak ograniczonego zbioru akcji upraszcza proces
+uczenia i pozwala agentowi skupić się na wyborze
+odpowiedniego momentu wykonania skoku.
+
+
+\subsection{Funkcja nagrody}
+
+Funkcja nagrody określa, jakie zachowania agenta są pożądane z punktu widzenia realizacji zadania. W projektowanej grze jej głównym celem jest zachęcenie agenta do omijania przeszkód, utrzymywania się w grze oraz unikania kolizji. Przyjęto następującą przykładową funkcję nagrody:
+
+\begin{equation}
+    r_t =
+    \begin{cases}
+        +10, & \text{gdy agent ominie przeszkodę},\\
+        -30, & \text{gdy agent straci 1 HP (a żyje dalej)},\\
+        -100, & \text{gdy agent straci ostatnie HP (koniec epizodu)},\\
+        -0.01, & \text{w pozostałych przypadkach}.
+    \end{cases}
+\end{equation}
+
+Punktacja widoczna dla gracza (z mnożnikami typu słupa, serii, znajdźek i pory roku) jest niezależna od nagrody agenta: nagroda $+10$ za słup jest stała, co upraszcza uczenie. Gra pozwala jednak badać wpływ dodatkowych mechanik na proces uczenia.
+
+Nagroda dodatnia o wartości $+10$ jest przyznawana za poprawne ominięcie przeszkody, czyli przejście ptaka przez lukę między rurami. W ten sposób agent otrzymuje bezpośrednią informację, że wykonana sekwencja działań doprowadziła do osiągnięcia celu. Wartość ta jest na tyle duża, aby zachęcać do regularnego zdobywania punktów.
+
+Kara o wartości $-30$ obowiązuje przy utracie 1 HP (gra ma 3 HP), a kara $-100$ przy utracie ostatniego HP, czyli w przypadku kolizji, która kończy bieżący epizod. Jest ona znacznie większa od nagrody za ominięcie przeszkody, ponieważ przeżycie i unikanie przeszkód mają większe znaczenie niż chwilowe zdobycie punktów. Dzięki temu agent powinien uczyć się ograniczać ryzyko zderzenia.
+
+Dodatkowo zastosowano niewielką karę za każdy krok symulacji, w którym nie wystąpiło żadne z powyższych zdarzeń. Jej wartość wynosi $-0.01$. Ma ona ograniczać niepotrzebne przedłużanie epizodu i zachęcać agenta do sprawnego pokonywania przeszkód. Kara jest niewielka, aby nie powodowała nadmiernego pośpiechu i nie skłaniała agenta do podejmowania ryzykownych działań.
+
+W funkcji nagrody nie zastosowano osobnej kary za samo wykonanie skoku ani za pozostawanie bezczynnie. Wybór akcji jest oceniany na podstawie jego wpływu na dalszy przebieg rozgrywki, a nie samego rodzaju wykonanej czynności.
+
+W środowisku występują również ograniczenia twarde. Utrata ostatniego HP (kolizja z rurą, podłożem lub sufitem) powoduje zakończenie epizodu i wyzerowanie stanu środowiska przed rozpoczęciem kolejnej rozgrywki. Nie zastosowano dodatkowych ograniczeń miękkich, takich jak kara za zbliżanie się do krawędzi luki.
+
+Przyjęta funkcja nagrody powinna ograniczać ryzyko niepożądanych zachowań. W szczególności wysoka kara za kolizję przeciwdziała celowemu zderzaniu się z przeszkodami, a niewielka kara za krok ogranicza tendencję do nieuzasadnionego przedłużania rozgrywki. Należy jednak sprawdzić eksperymentalnie, czy proporcje między nagrodą za ominięcie przeszkody, karą za kolizję i karą za krok prowadzą do oczekiwanego zachowania agenta.
+
+
+\subsection{Warunki zakończenia epizodu}
+
+Epizod oznacza pojedynczą rozgrywkę agenta w środowisku gry Flappy Bird. Rozpoczyna się od ustawienia ptaka w pozycji początkowej i zainicjowania przeszkód, a kończy w momencie wystąpienia jednego z określonych warunków terminalnych.
+
+W projektowanym środowisku przyjęto następujące warunki zakończenia epizodu:
+
+\begin{itemize}
+    \item \textbf{Utrata ostatniego HP} -- ptak ma 3 HP; epizod kończy się po trzeciej kolizji z rurą, belką, podłożem lub sufitem. Pojedyncza kolizja odbiera 1 HP i daje krótką nietykalność, ale nie kończy epizodu.
+
+    \item \textbf{Wyjście poza obszar gry} -- epizod kończy się, gdy ptak znajdzie się znacznie poniżej podłoża lub powyżej sufitu.
+
+    \item \textbf{Osiągnięcie limitu kroków} -- epizod kończy się po przekroczeniu ustalonej maksymalnej liczby kroków środowiska (warunek zabezpieczający trening; \emph{jeszcze nie zaimplementowany w grze}).
+\end{itemize}
+
+W przypadku wystąpienia któregokolwiek z powyższych zdarzeń środowisko przekazuje agentowi informację o zakończeniu epizodu. Jeżeli przyczyną zakończenia jest kolizja lub opuszczenie obszaru gry, zdarzenie traktowane jest jako porażka i wiąże się z przyznaniem ujemnej nagrody zgodnie z przyjętą funkcją nagrody.
+
+Po zakończeniu epizodu środowisko jest resetowane. Pozycja i prędkość ptaka zostają przywrócone do wartości początkowych, a przeszkody są generowane ponownie. Następnie rozpoczyna się kolejny epizod, w którym agent może wykorzystać doświadczenie zdobyte podczas wcześniejszych rozgrywek.
+
+Osiągnięcie określonej liczby punktów nie jest warunkiem zakończenia epizodu, ponieważ celem agenta jest możliwie długie utrzymywanie się w grze i pokonywanie kolejnych przeszkód. Limit kroków pełni natomiast funkcję zabezpieczającą, a nie podstawowego celu rozgrywki.
+
+\subsection{Założenia i ograniczenia środowiska}
+
+Projektowane środowisko gry Flappy Bird zostało podzielone na dwie współpracujące części: środowisko symulacyjne zaimplementowane w Unity oraz model agenta i proces uczenia ze wzmocnieniem zaimplementowane w języku Python.
+
+Unity odpowiada za odwzorowanie mechaniki gry, w szczególności:
+\begin{itemize}
+    \item symulację ruchu ptaka z uwzględnieniem grawitacji i impulsu nadawanego podczas skoku,
+    \item generowanie oraz przemieszczanie przeszkód,
+    \item wykrywanie kolizji,
+    \item obliczanie punktów za ominięte przeszkody,
+    \item określanie momentu zakończenia epizodu i resetowanie środowiska.
+\end{itemize}
+
+Python odpowiada natomiast za działanie agenta uczącego się ze wzmocnieniem. W tej części projektu realizowane są:
+\begin{itemize}
+    \item odbieranie obserwacji przekazywanych przez środowisko Unity,
+    \item wybór akcji na podstawie aktualnego stanu obserwacji,
+    \item obliczanie i aktualizowanie parametrów modelu,
+    \item przeprowadzanie procesu uczenia na podstawie otrzymywanych nagród,
+    \item zapisywanie wytrenowanego modelu i ocena jego skuteczności.
+\end{itemize}
+
+W projekcie przyjęto następujące uproszczenia i założenia dotyczące środowiska:
+\begin{itemize}
+    \item \textbf{Ograniczony zestaw obserwacji} -- agent nie otrzymuje pełnego obrazu gry ani wszystkich parametrów wewnętrznych Unity. Do podejmowania decyzji wykorzystuje jedynie wybrane informacje, takie jak pozycja pionowa ptaka, jego prędkość pionowa oraz położenie i wymiary najbliższej przeszkody.
+    
+    \item \textbf{Ograniczony zestaw akcji} -- agent może wykonać jedną z dwóch akcji: wykonać skok lub nie podejmować działania. Nie ma możliwości bezpośredniego sterowania prędkością ani kierunkiem ruchu ptaka.
+    
+    \item \textbf{Uproszczona mechanika ruchu} -- ruch ptaka jest kontrolowany przez grawitację i impuls pionowy wywoływany akcją skoku. Nie uwzględnia się bardziej złożonych zjawisk fizycznych, takich jak opór powietrza czy indywidualne reakcje aerodynamiczne.
+    
+    \item \textbf{Ograniczona liczba czynników losowych} -- przeszkody mogą być generowane z uwzględnieniem określonego zakresu położeń i odstępów. Nie zakłada się jednak odwzorowania wszystkich możliwych warunków występujących w rzeczywistym świecie.
+    
+    \item \textbf{Oddzielenie uczenia od wizualizacji} -- proces podejmowania decyzji i uczenia agenta odbywa się w Pythonie, natomiast Unity pełni funkcję środowiska symulacyjnego. Agent nie musi analizować obrazu za pomocą metod przetwarzania komputerowego, ponieważ otrzymuje dane liczbowe opisujące wybrane elementy gry.
+\end{itemize}
+
+Przyjęte rozwiązanie wiąże się również z pewnymi ograniczeniami. Agent podejmuje decyzje wyłącznie na podstawie przekazanych mu obserwacji, dlatego pominięcie istotnych parametrów środowiska może utrudnić naukę prawidłowej strategii. Ponadto skuteczność modelu zależy od jakości i różnorodności danych uzyskanych podczas treningu. Agent trenowany na ograniczonym zbiorze konfiguracji przeszkód może mieć trudności z radzeniem sobie z sytuacjami, których wcześniej nie napotkał.
+
+\section{Implementacja}
+
+\subsection{Struktura repozytorium}
+
+Projekt jest zorganizowany jako projekt Unity (wersja 6000.3.14f1, renderer 2D URP). Najważniejsze katalogi i pliki:
+
+\begin{verbatim}
+Flappy-Bird-Ai/
+|-- Assets/
+|   |-- Scripts/        kod gry i środowiska (C#, przestrzeń FlappyBird)
+|   |-- Resources/      shadery (Shaders/), modele (FlappyArt/Meshes/)
+|   |-- Art/            model ptaka + CREDITS.txt (licencje zasobów)
+|   `-- Scenes/         SampleScene (scena startowa)
+|-- DOCS/               zasady projektu, checklista, raport (RAPORT/)
+|-- Tools/
+|   `-- convert_models.py   konwersja modeli GLB/OBJ do JSON
+`-- ProjectSettings/, Packages/   konfiguracja Unity
+\end{verbatim}
+
+Kod gry w \texttt{Assets/Scripts} podzielono na odpowiedzialności:
+
+\begin{center}
+\begin{tabular}{p{0.34\textwidth}p{0.56\textwidth}}
+\toprule
+\textbf{Plik / grupa} & \textbf{Zadanie} \\
+\midrule
+\texttt{GameBootstrap} &
+Buduje całą scenę w czasie uruchomienia (kamera, świat, ptak, rury, interfejs), bez ręcznej konfiguracji sceny. \\
+
+\texttt{GameManager}, \texttt{GameSettings} &
+Stan gry (menu, gotowość, rozgrywka, śmierć, powrót do gniazda, pitstop), punktacja, życie, serie; ustawienia z menu. \\
+
+\texttt{BirdController} &
+Fizyka ptaka (\texttt{Rigidbody2D}, skok, grawitacja, odbicia, śmierć). \\
+
+\texttt{PipeSpawner}, \texttt{PipePair}, \texttt{PipeType} &
+Generowanie par przeszkód, typy słupów, ruch, szerokość i położenie szczeliny. \\
+
+\texttt{Pickup}, \texttt{PickupKind}, \texttt{ActiveEffects} &
+Znajdźki oraz zarządzanie aktywnymi efektami (czasy, mnożniki). \\
+
+\texttt{AgentObservation} &
+Wektor obserwacji (18 wartości) i stałe nagród dla agenta RL. \\
+
+\texttt{Season}, \texttt{SeasonalTree}, \texttt{TreeFactory}, \texttt{WindEffect} &
+Pory roku: zmiana wyglądu świata, efekty rozgrywki (np. wiatr zimą). \\
+
+\texttt{Hud}, \texttt{MainMenu} &
+Interfejs: wynik, zdrowie, komunikaty, menu główne, opcje i pauza. \\
+
+\texttt{BackgroundDecor}, \texttt{GroundDecorBuilder}, \texttt{HouseBuilder}, \texttt{MeshLibrary}, \texttt{ArtLibrary} &
+Oprawa graficzna 3D w projekcie 2D (tło, domy, drzewa, materiały i shadery). \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Środowisko}
+
+Środowisko zaimplementowano w Unity jako grę wyglądającą trójwymiarowo, ale opartą na mechanice 2D: ruch i kolizje obsługuje fizyka 2D (\texttt{Rigidbody2D}, \texttt{CircleCollider2D}, wyzwalacze 2D), a rozgrywka toczy się na płaszczyźnie XY. Warstwa wizualna (kamera perspektywiczna, modele 3D, własne shadery) nie wpływa na dynamikę gry.
+
+\textbf{Inicjalizacja epizodu.} Funkcję resetu pełni metoda \texttt{GameManager.StartEpisode()}. Zeruje ona wynik, serię i licznik słupków, przywraca pełne zdrowie, czyści efekty znajdziek (\texttt{PipeSpawner.ResetSpawner()}), ustawia ptaka w pozycji początkowej i nadaje pierwszy skok. Przeszkody są generowane od początku, a przy braku wskazania innej pory roku świat startuje w wybranej porze roku.
+
+\textbf{Krok środowiska.} Gra działa w pętli silnika: fizykę ptaka wykonuje \texttt{FixedUpdate} (grawitacja, impuls skoku \texttt{Flap()}), a przeszkody i tło przesuwają się ze stałą prędkością bazową $2{,}6$ j./s mnożoną przez aktualny mnożnik prędkości gry. Akcja „skok” odpowiada wywołaniu \texttt{BirdController.Flap()}, akcja „brak skoku” oznacza brak wywołania. Jawnej funkcji \texttt{step()} zwracającej krotkę (obserwacja, nagroda, koniec) jeszcze nie zaimplementowano --- patrz poniżej.
+
+\textbf{Przeszkody i zmienność.} Generator tworzy pary rur typu: klasyczna, wąska, ruchoma, pulsująca, podwójna i z wirującą belką. Typy odblokowują się wraz z postępem, a szerokość i położenie szczeliny są losowane w zadanych zakresach, co odpowiada wymaganiom z opisu problemu (zmienna szerokość szczelin, ruchome przeszkody, losowe rozmieszczenie). Zmienną prędkość gry i modyfikacje szczelin zapewniają znajdźki (np. „szeroka szczelina”, „ruchome rury”, „przyspieszenie”, „spowolnienie”, „losowy układ”) oraz pory roku.
+
+\textbf{Kolizje i koniec epizodu.} Ptak ma 3 punkty zdrowia. Dotknięcie rury, podłoża lub sufitu odbiera 1 HP i daje krótką nietykalność; epizod kończy się po utracie ostatniego HP. Po nim ptak wraca do gniazda, a gra czeka na ponowny start gracza.
+
+\textbf{Obserwacja i nagroda.} Klasa \texttt{AgentObservation} składa znormalizowany wektor 18 liczb: pozycja i prędkość pionowa ptaka, odległość do najbliższej rury, środek i szerokość szczeliny, prędkość szczeliny, mnożnik prędkości, zdrowie, dane najbliższej znajdźki, czasy aktywnych efektów, typ słupa i długość serii. Stałe nagród zdefiniowano w tej samej klasie: $+10$ za ominięcie przeszkody, $-0{,}01$ za krok, $-30$ za utratę 1 HP oraz $-100$ za utratę ostatniego HP (koniec epizodu).
+
+\textbf{Tryby dodatkowe.} Dla gracza dostępne są menu, pauza i opcje (m.in. tryb testowy ze 100 HP), pitstopy co 50 słupków (odzyskiwanie zdrowia, zmiana pory roku). Na czas treningu agenta pitstopy można wyłączyć właściwością \texttt{GameManager.PitstopsEnabled}.
+
+\textbf{Stan na dziś i ograniczenia.} Zaimplementowano w pełni grywalne środowisko, definicję obserwacji oraz stałe nagród. Nie zaimplementowano jeszcze agenta uczącego się, a z mostu do niego: (1) komunikacji Unity--Python (np. przez gniazda TCP lub ML-Agents), (2) funkcji \texttt{reset()}/\texttt{step()} zwracających obserwację, nagrodę i znacznik końca, (3) naliczania nagrody w pętli gry (stałe nie są jeszcze używane), (4) limitu kroków epizodu opisanego w sekcji 3, (5) wyłączenia obsługi wejścia gracza na czas sterowania agentem z Pythona (dla botów wbudowanych wejście gracza jest wyłączane).
+
+\subsection{Agent bazowy}
+
+Agent bazowy został zaimplementowany w grze (klasa \texttt{BotPilot}, plik \texttt{Assets/Scripts/BotPilot.cs}) i można go wybrać w menu: \emph{Opcje $\rightarrow$ Sterowanie}. Dostępne są trzy tryby: \textbf{Gracz} (mysz, klawiatura lub dotyk), \textbf{BOT heurystyczny} i \textbf{BOT losowy}. W trybach bota gra startuje i restartuje się automatycznie, więc agent gra kolejne epizody bez udziału człowieka. Agent korzysta z tej samej akcji co agent uczący się: w każdej klatce wybiera skok (1) lub brak skoku (0).
+
+\textbf{Agent losowy} wykonuje skok z prawdopodobieństwem proporcjonalnym do czasu klatki (średnio 2,4 skoku na sekundę). Stanowi dolną granicę porównania.
+
+\textbf{Agent heurystyczny} wykorzystuje stan świata. Dla najbliższej rury przed ptakiem wyznacza wysokość docelową:
+\begin{itemize}
+    \item \emph{słupy zwykłe, wąskie, ruchome i pulsujące} --- środek szczeliny (dla ruchomych rur z wyprzedzeniem proporcjonalnym do prędkości szczeliny),
+    \item \emph{słup podwójny} (niebieski, z blokiem pośrodku) --- środek jednej z dwóch mniejszych szczelin, bliższej ptakowi; wybór jest zapamiętany dla danego słupa, aby agent nie zmieniał decyzji w trakcie przelotu,
+    \item \emph{słup ze śmigłem} (żółty) --- wolna strefa nad albo pod wirującą belką. Agent odczytuje bieżący kąt i prędkość obrotu belki, przewiduje jej największy pionowy zasięg w czasie przelotu przez słup (7 próbek) i leci w środek większej z dwóch wolnych stref.
+\end{itemize}
+Wysokość docelowa jest ograniczana do bezpiecznego zakresu (nie niżej niż 0,65 j. nad podłożem i nie wyżej niż 0,85 j. pod sufitem). Agent skacze, gdy ptak znajdzie się poniżej celu pomniejszonego o margines $0{,}3$ j., a jego prędkość pionowa jest mniejsza od $1{,}5$ j./s. Margines dobrano na podstawie fizyki: skok o prędkości $5{,}5$ j./s przy grawitacji $\approx 21{,}6$ j./s$^2$ wznosi ptaka o $\approx 0{,}7$ j., więc ptak oscyluje w przedziale od $-0{,}3$ do $+0{,}4$ j. wokół celu. Reguła nie uwzględnia znajdziek, dlatego jest sensownym, ale niedoskonałym punktem odniesienia dla agenta uczącego się.
+
+\subsection{Agent uczący się}
+
+\textit{Stan implementacji: do wykonania.} Zaplanowano podejście DRL w Pythonie, z siecią o 18 wejściach (wektor obserwacji), dwoma warstwami ukrytymi i dwoma wyjściami (wartości akcji: brak skoku, skok). Przewidziany algorytm to DQN (z buforem doświadczeń, siecią docelową i polityką $\epsilon$-zachłanną); zastąpienie go algorytmem aktor--krytyk (np. PPO) pozostaje opcją, jeśli DQN okaże się niestabilny. Interakcja z grą ma się odbywać przez most Unity--Python (gniazdo TCP): Unity wysyła obserwację, nagrodę i znacznik końca epizodu, a Python odsyła akcję. Parametry (współczynnik uczenia, $\gamma$, rozmiar bufora, harmonogram $\epsilon$) zostaną ustalone w eksperymentach opisanych w następnym rozdziale.
+
+\section{Plan eksperymentów}
+
+Eksperymenty mają ocenić, jak dobrze różne sterowania radzą sobie w grze oraz jak zmienne warunki rozgrywki wpływają na wynik. Zaplanowano następujące eksperymenty:
+
+\begin{center}
+\begin{tabular}{p{0.10\textwidth}p{0.42\textwidth}p{0.38\textwidth}}
+\toprule
+Eksperyment & Co jest zmieniane? & Co jest mierzone? \\
+\midrule
+E1 & Rodzaj agenta bazowego: bot losowy i bot heurystyczny (opcja \emph{Sterowanie} w menu). & Wynik (punkty), liczba ominiętych słupków, czas przeżycia. \\
+E2 & Warunki gry dla bota heurystycznego: pora roku na starcie (lato, jesień, zima, wiosna), w tym wiatr zimą i szersze szczeliny wiosną. & Liczba ominiętych słupków, liczba utraconych HP, wynik. \\
+E3 & Agent uczący się (DQN) w porównaniu z agentem bazowym, na tych samych ustawieniach środowiska. & Średni zwrot, liczba ominiętych słupków, długość epizodu. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Parametry i metryki.}
+\begin{itemize}
+    \item Liczba epizodów: dla agentów bazowych 100 epizodów na wariant, dla agenta uczącego się liczba epizodów zostanie dobrana po pierwszych próbach.
+    \item Powtórzenia: dla zmiennych losowych (losowy układ słupów, bot losowy) uśredniono wyniki z wielu epizodów; dla agenta uczącego się planowane są co najmniej 3 powtórzenia z różnymi ziarnami.
+    \item Metryki: średni zwrot w epizodzie (wg funkcji nagrody z rozdziału 3), liczba ominiętych słupków, czas przeżycia, liczba utraconych HP.
+    \item Warianty środowiska: pora roku, tryb testowy 100 HP (tylko do diagnostyki), pitstopy włączone lub wyłączone (na czas treningu RL wyłączone).
+    \item Porównanie z agentem bazowym: ten sam wektor obserwacji, ta sama funkcja nagrody i te same ustawienia gry.
+\end{itemize}
+
+\section{Wyniki}
+
+Eksperymenty nie zostały jeszcze wykonane, dlatego tabela wyników pozostaje do uzupełnienia po ich przeprowadzeniu. Narzędzia do pomiaru dla agentów bazowych są gotowe (tryby \emph{BOT heurystyczny} i \emph{BOT losowy}).
+
+\begin{center}
+\begin{tabular}{p{0.28\textwidth}p{0.20\textwidth}p{0.20\textwidth}p{0.20\textwidth}}
+\toprule
+Wariant & Średni zwrot & Skuteczność & Długość epizodu \\
+\midrule
+Bot losowy & Do uzupełnienia & Do uzupełnienia & Do uzupełnienia \\
+Bot heurystyczny & Do uzupełnienia & Do uzupełnienia & Do uzupełnienia \\
+Agent RL/DRL & Do uzupełnienia & Do uzupełnienia & Do uzupełnienia \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+    \centering
+    \fbox{\parbox{0.82\textwidth}{\centering Miejsce na wykres procesu uczenia}}
+    \caption{Przykładowy wykres procesu uczenia agenta.}
+\end{figure}
+
+\section{Analiza i wnioski}
+
+Sekcja zostanie uzupełniona po wykonaniu eksperymentów. Zostaną w niej omówione m.in.: porównanie agenta uczącego się z agentami bazowymi, zmiany zachowania agenta w trakcie uczenia, najtrudniejsze elementy środowiska (m.in. wąskie szczeliny, słupy z wirującą belką, wiatr zimą), adekwatność funkcji nagrody, przypadki niepożądanego zachowania oraz ograniczenia rozwiązania.
+
+\section{Instrukcja uruchomienia}
+
+Gra uruchamia się w edytorze Unity; scena jest budowana automatycznie w czasie uruchomienia, bez dodatkowej konfiguracji.
+
+\begin{verbatim}
+git clone https://github.com/norbik2004/Flappy-Bird-AI.git
+cd Flappy-Bird-AI
+\end{verbatim}
+
+\begin{enumerate}
+    \item Zainstaluj Unity Hub oraz edytor Unity w wersji \textbf{6000.3.14f1}.
+    \item W Unity Hub wybierz \emph{Add project from disk} i wskaż katalog repozytorium (pierwsze otwarcie importuje zasoby i może potrwać kilka minut).
+    \item Otwórz scenę \texttt{Assets/Scenes/SampleScene} i naciśnij \emph{Play}.
+\end{enumerate}
+
+\textbf{Sterowanie:} Spacja, strzałka w górę lub lewy przycisk myszy --- skok; Esc --- pauza; w menu: strzałki (W/S), Enter lub mysz.
+
+\textbf{Opcje:} w menu głównym \emph{Opcje} pozwalają wybrać sterowanie (Gracz, BOT heurystyczny, BOT losowy), włączyć tryb testowy 100 HP, włączyć lub wyłączyć pitstopy oraz wybrać porę roku na starcie.
+
+Wyniki eksperymentów z agentami bazowymi można odtworzyć, wybierając tryb bota w opcjach i obserwując wynik i rekord w interfejsie. Skrypt do konwersji modeli (\texttt{Tools/convert\_models.py}) wymaga Pythona 3 i jest potrzebny tylko przy dodawaniu nowych modeli. Część w Pythonie (agent uczący się) nie została jeszcze dodana do repozytorium.
+
+\section{Wsparcie AI}
+
+W projekcie korzystano ze wsparcia narzędzi sztucznej inteligencji, opisanego poniżej.
+
+\begin{center}
+\begin{tabular}{p{0.13\textwidth}p{0.19\textwidth}p{0.21\textwidth}p{0.27\textwidth}}
+\toprule
+Data & Narzędzie/model & Cel użycia & Transkrypt / link / zakres \\
+\midrule
+Grudzień 2026 & Claude Code (Anthropic), model Claude Sonnet 5.5 & Implementacja gry w Unity (mechaniki, oprawa graficzna, menu, boty), wybór i konwersja darmowego modelu ptaka (CC0), uzupełnienie raportu. & Transkrypt sesji w Claude Code do dołączenia (Do uzupełnienia). \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Kod gry został w dużej części wygenerowany przez model AI na podstawie poleceń studenta, a następnie testowany i modyfikowany na podstawie jego uwag. Student powinien uzupełnić, które elementy sprawdził samodzielnie, zmodyfikował lub odrzucił (Do uzupełnienia). Zasoby zewnętrzne: model ptaka --- Quaternius (CC0), szczegóły w pliku \texttt{Assets/Art/CREDITS.txt}.
+
+\section{Literatura}
+
+W tej sekcji należy wskazać wykorzystane źródła: książki, artykuły naukowe, dokumentację bibliotek, materiały wykładowe oraz inne źródła użyte podczas pracy nad projektem.
+
+\begin{thebibliography}{9}
+\bibitem{sutton_barto}
+R. S. Sutton, A. G. Barto, \textit{Reinforcement Learning: An Introduction}, 2nd ed., MIT Press, 2018.
+\end{thebibliography}
+
+\end{document}

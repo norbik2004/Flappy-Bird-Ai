@@ -105,3 +105,56 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+
+# -----------------------------------------------------------------------------
+# LaTeX / TeX build artifacts (DOCS/RAPORT and elsewhere)
+# -----------------------------------------------------------------------------
+## Core intermediates
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.synctex
+*.synctex(busy)
+*.synctex.gz
+*.toc
+*.xdv
+
+## Bibliography / indexing
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.idx
+*.ilg
+*.ind
+*.ist
+*.nav
+*.nlo
+*.nls
+*.run.xml
+*.snm
+*.vrb
+
+## Editor / build leftovers
+*-blx.bib
+*.dvi
+*.ps
+*.bak
+*.swp
+*~
+.texpadtmp/
+
+## Keep source and intentional PDFs; ignore latexmk cache dirs
+**/.latexmk/
+
+# Temporary unpacked asset downloads (keep only curated Resources/FlappyArt)
+/[Aa]ssets/[Aa]rt/_Downloads/

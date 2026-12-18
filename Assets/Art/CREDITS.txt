@@ -1,0 +1,9 @@
+Flappy Bird Arena - free 3D assets
+
+3D VERSION (used by the game now):
+- Bird: "Bird" by Quaternius, Public Domain (CC0)
+  https://poly.pizza/m/gYYC0gYMnw
+  file: Assets/Resources/FlappyArt/Bird/bird_jay.glb
+- Environment (trees, rocks, grass, flowers, ground blocks, pipe rim): Kenney, CC0
+  https://kenney.nl
+- Models are converted to JSON by Tools/convert_models.py (Unity has no built-in GLB importer).
